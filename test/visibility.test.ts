@@ -32,12 +32,20 @@ function titles(result: InfoCard[]) {
   return result.map((c) => c.value.title);
 }
 
+// A user who has exactly these roles.
+function hasRoles(...roles: string[]) {
+  return (role: string) => roles.includes(role);
+}
+
 test("cards with missing or empty audience are shown to everyone", () => {
-  assert.deepEqual(titles(filterByAudience(cards, [])), ["missing", "empty"]);
+  assert.deepEqual(titles(filterByAudience(cards, hasRoles())), [
+    "missing",
+    "empty",
+  ]);
 });
 
 test("a card is shown when the user has one of its roles", () => {
-  assert.deepEqual(titles(filterByAudience(cards, ["member"])), [
+  assert.deepEqual(titles(filterByAudience(cards, hasRoles("member"))), [
     "missing",
     "empty",
     "staff-or-member",
@@ -45,30 +53,30 @@ test("a card is shown when the user has one of its roles", () => {
 });
 
 test("a user with several roles sees each matching card once", () => {
-  assert.deepEqual(titles(filterByAudience(cards, ["staff", "member"])), [
-    "missing",
-    "empty",
-    "staff",
-    "staff-or-member",
-  ]);
+  assert.deepEqual(
+    titles(filterByAudience(cards, hasRoles("staff", "member"))),
+    ["missing", "empty", "staff", "staff-or-member"],
+  );
 });
 
 test("unknown roles see only cards meant for everyone", () => {
-  assert.deepEqual(titles(filterByAudience(cards, ["visitor"])), [
+  assert.deepEqual(titles(filterByAudience(cards, hasRoles("visitor"))), [
     "missing",
     "empty",
   ]);
 });
 
-test("roles match exactly, including case", () => {
-  assert.deepEqual(titles(filterByAudience(cards, ["Staff"])), [
-    "missing",
-    "empty",
-  ]);
+test("asks hasRole about the roles in each card's audience", () => {
+  const asked: string[] = [];
+  filterByAudience(cards, (role) => {
+    asked.push(role);
+    return false;
+  });
+  assert.deepEqual(asked, ["staff", "staff", "member"]);
 });
 
 test("does not change the input", () => {
   const input = [...cards];
-  filterByAudience(input, []);
+  filterByAudience(input, hasRoles());
   assert.deepEqual(input, cards);
 });

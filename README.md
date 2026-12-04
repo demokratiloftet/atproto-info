@@ -54,17 +54,21 @@ is a breaking change: cards written to the old collection are no longer read.
 ```ts
 import { filterByAudience } from "atproto-info";
 
-const visible = filterByAudience(cards, ["coach"]);
+// `hasRole` answers "does the current user have this role?",
+// for example from atproto-roles-client.
+const visible = filterByAudience(cards, hasRole);
 ```
 
 Each card has an optional `audience`: a list of role names. A card with a missing or empty
 `audience` is shown to everyone. Otherwise it is shown only to users with at least one of those
-roles. Role names are compared exactly, including case.
+roles. `filterByAudience` asks `hasRole` about each role in the card's `audience`, so the app's
+`hasRole` decides what counts as a match (for example whether case matters).
 
 Cards are filtered by audience in the browser, in `useInfoForContext`. The server returns all cards for a context. This is because filtering in this case is only a presentation issue, as all info cards are public records on the owner's PDS, so hiding a card on the server would not make it private. Roles are also already known in the browser from `atproto-roles-client`. Filtering on the server would require the server to verify users' attestations as well, duplicating the work. This approach also makes handling caching and testing simpler.
 
 The library does not know what the roles mean or where they come from. The app works out the
-current user's roles (for example from signed role attestations) and passes them in.
+current user's roles (for example from signed role attestations) and passes in a `hasRole`
+check. An app that has a list of roles can pass `(role) => roles.includes(role)`.
 
 **This is not access control.** It decides what the app shows, not who can read the data.
 Records in a PDS repo can be read by anyone, so do not put private information on a card.
