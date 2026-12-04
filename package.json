@@ -9,15 +9,17 @@
     "pnpm": ">=11 <12"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "build": "tsc -p packages/info",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "check": "pnpm run format:check",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@types/node": "24.19.1",
-    "prettier": "3.9.9",
+    "prettier": "3.10.1",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@11.8.0"
