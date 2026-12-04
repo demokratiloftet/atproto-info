@@ -18,6 +18,8 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
+  packages/info: {}
+
 packages:
 
   '@types/node@24.19.1':

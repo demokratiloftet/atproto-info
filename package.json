@@ -1,5 +1,5 @@
 {
-  "name": "atproto-info",
+  "name": "atproto-info-workspace",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -10,7 +10,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "build": "tsc --build",
+    "build": "tsc -p packages/info",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "check": "pnpm run format:check",
