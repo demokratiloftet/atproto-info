@@ -64,5 +64,10 @@ export type InfoCardRecord = {
 export type InfoCard = {
   /** The record's at:// URI, assigned by the PDS. */
   uri: string;
+  /**
+   * The record's content hash, assigned by the PDS. Used with `swapRecord` to
+   * avoid overwriting newer changes.
+   */
+  cid?: string;
   value: InfoCardRecord;
 };

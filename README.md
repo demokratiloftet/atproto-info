@@ -2,6 +2,10 @@
 
 Structured facts about a place or event with role-based visibility.
 
+## Development
+
+After `git clone`, run `pnpm setup` once. It turns on the Git hooks and installs dependencies.
+
 ## Entry points
 
 The package has three entry points, so each side of an app only loads what it needs:

@@ -9,7 +9,8 @@
     "pnpm": ">=11 <12"
   },
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks || true",
+    "prepare": "pnpm build",
+    "setup": "git config core.hooksPath .githooks && pnpm install",
     "build": "tsc -p packages/info",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
