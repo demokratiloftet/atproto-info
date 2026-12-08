@@ -16,8 +16,9 @@ import {
  */
 export function parseInfoCard(entry: unknown): InfoCard | undefined {
   if (!isObject(entry)) return undefined;
-  const { uri, value: record } = entry;
-  if (typeof uri !== "string" || !isObject(record)) return undefined;
+  const { uri, cid, value: record } = entry;
+  if (typeof uri !== "string" || typeof cid !== "string" || !isObject(record))
+    return undefined;
 
   const {
     $type,
@@ -72,7 +73,7 @@ export function parseInfoCard(entry: unknown): InfoCard | undefined {
     ...(updatedAt !== undefined && { updatedAt }),
   };
 
-  return { uri, value: card };
+  return { uri, cid, value: card };
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

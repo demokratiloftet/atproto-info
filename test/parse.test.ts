@@ -1,33 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INFO_CARD_COLLECTION } from "../packages/info/index.ts";
 import { parseInfoCard } from "../packages/info/server/parse.ts";
+import {
+  CID as cid,
+  exampleEventRecords,
+  full,
+  invalidRecords,
+  minimal,
+  recordUri,
+  toEntry,
+} from "./fixtures/cards.ts";
 
-const uri = `at://did:plc:example/${INFO_CARD_COLLECTION}/getting-there`;
+const uri = recordUri("getting-there");
 
-// A record with only the required fields.
-const minimal = {
-  $type: INFO_CARD_COLLECTION,
-  title: "Getting there",
-  context: "example-event-2027",
-  section: "Venue",
-  order: 1,
-  createdAt: "2027-01-01T09:00:00.000Z",
-};
-
-// A record with every field.
-const full = {
-  ...minimal,
-  description: "The venue is a ten-minute walk from the station.",
-  facts: [{ label: "Address", value: "Storgata 1" }],
-  links: [{ label: "Map", url: "https://example.org/map" }],
-  audience: ["staff"],
-  updatedAt: "2027-01-02T09:00:00.000Z",
-};
-
-// An entry as `com.atproto.repo.listRecords` returns it.
 function entry(value: unknown) {
-  return { uri, cid: "bafyexample", value };
+  return toEntry(value, "getting-there");
 }
 
 // Shorthand: the minimal record with some fields replaced.
@@ -36,11 +23,27 @@ function withFields(fields: Record<string, unknown>) {
 }
 
 test("accepts a card with only the required fields", () => {
-  assert.deepEqual(parseInfoCard(entry(minimal)), { uri, value: minimal });
+  assert.deepEqual(parseInfoCard(entry(minimal)), { uri, cid, value: minimal });
 });
 
 test("accepts a card with every field", () => {
-  assert.deepEqual(parseInfoCard(entry(full)), { uri, value: full });
+  assert.deepEqual(parseInfoCard(entry(full)), { uri, cid, value: full });
+});
+
+test("accepts every card in the example event", () => {
+  for (const record of exampleEventRecords) {
+    assert.deepEqual(
+      parseInfoCard(entry(record)),
+      { uri, cid, value: record },
+      record.title,
+    );
+  }
+});
+
+test("rejects every invalid example record", () => {
+  for (const [problem, record] of Object.entries(invalidRecords)) {
+    assert.equal(parseInfoCard(entry(record)), undefined, problem);
+  }
 });
 
 test("rejects values that are not records", () => {
@@ -50,8 +53,26 @@ test("rejects values that are not records", () => {
 });
 
 test("rejects an entry without a string uri", () => {
-  assert.equal(parseInfoCard({ value: minimal }), undefined);
-  assert.equal(parseInfoCard({ uri: 1, value: minimal }), undefined);
+  assert.equal(parseInfoCard({ cid, value: minimal }), undefined);
+  assert.equal(parseInfoCard({ uri: 1, cid, value: minimal }), undefined);
+});
+
+// `listRecords` always returns a cid, so an entry without one is not from a PDS.
+test("rejects an entry without a string cid", () => {
+  assert.equal(parseInfoCard({ uri, value: minimal }), undefined);
+  for (const badCid of [null, 1, {}]) {
+    assert.equal(
+      parseInfoCard({ uri, cid: badCid, value: minimal }),
+      undefined,
+      String(badCid),
+    );
+  }
+});
+
+test("keeps the cid from the entry, not from the record", () => {
+  const result = parseInfoCard(entry({ ...minimal, cid: "from-record" }));
+  assert.equal(result?.cid, cid);
+  assert.equal("cid" in (result?.value ?? {}), false);
 });
 
 test("rejects a record from another collection", () => {
@@ -164,7 +185,7 @@ test("leaves out fields that are not part of a card", () => {
       links: [{ label: "Map", url: "https://example.org/map", extra: 1 }],
     }),
   );
-  assert.deepEqual(result, { uri, value: full });
+  assert.deepEqual(result, { uri, cid, value: full });
 });
 
 test("does not change the input", () => {
