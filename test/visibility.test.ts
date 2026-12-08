@@ -5,6 +5,7 @@ import {
   INFO_CARD_COLLECTION,
   type InfoCard,
 } from "../packages/info/index.ts";
+import { exampleEvent } from "./fixtures/cards.ts";
 
 function card(title: string, audience?: string[]): InfoCard {
   return {
@@ -79,4 +80,22 @@ test("does not change the input", () => {
   const input = [...cards];
   filterByAudience(input, hasRoles());
   assert.deepEqual(input, cards);
+});
+
+test("the example event, for a coach and for a visitor", () => {
+  assert.deepEqual(titles(filterByAudience(exampleEvent, hasRoles("coach"))), [
+    "Parking",
+    "Lunch",
+    "Address",
+    "Allergies",
+    "Team sheets",
+    "First aid",
+  ]);
+  assert.deepEqual(titles(filterByAudience(exampleEvent, hasRoles())), [
+    "Parking",
+    "Lunch",
+    "Address",
+    "Allergies",
+    "First aid",
+  ]);
 });

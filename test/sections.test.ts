@@ -6,6 +6,7 @@ import {
   type InfoCard,
   type InfoSection,
 } from "../packages/info/index.ts";
+import { exampleEvent } from "./fixtures/cards.ts";
 
 function card(title: string, section: string, order: number): InfoCard {
   return {
@@ -75,4 +76,12 @@ test("does not change the input", () => {
   const input = [...cards];
   groupBySection(input);
   assert.deepEqual(input, cards);
+});
+
+test("groups the example event", () => {
+  assert.deepEqual(titles(groupBySection(exampleEvent)), [
+    ["Venue", ["Address", "Parking"]],
+    ["Food", ["Lunch", "Allergies"]],
+    ["Practical", ["Staff meeting", "First aid", "Team sheets"]],
+  ]);
 });
