@@ -10,11 +10,11 @@ After `git clone`, run `pnpm setup` once. It turns on the Git hooks and installs
 
 The package has three entry points, so each side of an app only loads what it needs:
 
-| Import                | Runs                | Contains                                      |
-| --------------------- | ------------------- | --------------------------------------------- |
-| `atproto-info`        | anywhere            | Types, `filterByAudience`                     |
-| `atproto-info/server` | server              | Reading cards from a PDS (coming in v0.1)     |
-| `atproto-info/client` | browser, with React | React hook for showing cards (coming in v0.1) |
+| Import                | Runs                | Contains                                                   |
+| --------------------- | ------------------- | ---------------------------------------------------------- |
+| `atproto-info`        | anywhere            | Types, `filterByAudience`, `groupBySection`                |
+| `atproto-info/server` | server              | `parseInfoCard`; reading cards from a PDS (coming in v0.1) |
+| `atproto-info/client` | browser, with React | React hook for showing cards (coming in v0.1)              |
 
 In the source, these are `packages/info/shared/`, `server/` and `client/`. Shared code must not
 import from `server/` or `client/`, and `server/` and `client/` must not import from each other.
@@ -52,6 +52,40 @@ address and `value` is the record above.
 
 **The collection name is a placeholder** until the project decides its Lexicon root. Changing it
 is a breaking change: cards written to the old collection are no longer read.
+
+## Reading records
+
+```ts
+import { parseInfoCard } from "atproto-info/server";
+
+// `entry` is one item from `com.atproto.repo.listRecords`: `{ uri, cid, value }`.
+const card = parseInfoCard(entry); // InfoCard, or undefined if it is not a valid card
+```
+
+Anyone can write anything to their own PDS repo, so `parseInfoCard` checks every field and
+rejects the whole card if anything is wrong. It does not throw. Among other things it rejects:
+
+- a record from another collection, or with a required field missing or of the wrong type
+- an `order` that is not an integer, and dates that cannot be parsed
+- links that are not `https:`, so a card cannot contain a `javascript:` link
+- an `audience` that is not a list of strings, so a malformed card is hidden rather than shown
+  to everyone
+
+The returned card is a new object with only the known fields.
+
+## Sections
+
+```ts
+import { groupBySection } from "atproto-info";
+
+for (const { section, cards: sectionCards } of groupBySection(cards)) {
+  // a heading for `section`, then its cards
+}
+```
+
+`groupBySection` returns `{ section, cards }[]`. Sections come in the order they first appear in
+the list. Within a section, cards are sorted by `order`, lowest first, and cards with the same
+`order` by title.
 
 ## Role-based visibility
 
