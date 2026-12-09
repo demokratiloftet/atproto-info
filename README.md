@@ -78,13 +78,20 @@ The returned card is a new object with only the known fields.
 ```ts
 import { groupBySection } from "atproto-info";
 
-for (const { section, cards: sectionCards } of groupBySection(cards)) {
+const sectionOrder = ["Venue", "Food"];
+
+for (const { section, cards: sectionCards } of groupBySection(
+  cards,
+  sectionOrder,
+)) {
   // a heading for `section`, then its cards
 }
 ```
 
-`groupBySection` returns `{ section, cards }[]`. Sections come in the order they first appear in
-the list. Within a section, cards are sorted by `order`, lowest first, and cards with the same
+`groupBySection` returns `{ section, cards }[]`. Sections listed in the optional `sectionOrder`
+come first, in that order; the rest follow in the order they first appear in the list. A PDS
+returns records by when they were created, so pass `sectionOrder` to control the order of the
+headings. Within a section, cards are sorted by `order`, lowest first, and cards with the same
 `order` by title.
 
 ## Role-based visibility
