@@ -10,11 +10,11 @@ After `git clone`, run `pnpm setup` once. It turns on the Git hooks and installs
 
 The package has three entry points, so each side of an app only loads what it needs:
 
-| Import                | Runs                | Contains                                                   |
-| --------------------- | ------------------- | ---------------------------------------------------------- |
-| `atproto-info`        | anywhere            | Types, `filterByAudience`, `groupBySection`                |
-| `atproto-info/server` | server              | `parseInfoCard`; reading cards from a PDS (coming in v0.1) |
-| `atproto-info/client` | browser, with React | `useInfoForContext`                                        |
+| Import                | Runs                | Contains                                    |
+| --------------------- | ------------------- | ------------------------------------------- |
+| `atproto-info`        | anywhere            | Types, `filterByAudience`, `groupBySection` |
+| `atproto-info/server` | server              | `listInfoCards`, `parseInfoCard`            |
+| `atproto-info/client` | browser, with React | `useInfoForContext`                         |
 
 In the source, these are `packages/info/shared/`, `server/` and `client/`. Shared code must not
 import from `server/` or `client/`, and `server/` and `client/` must not import from each other.
@@ -56,14 +56,47 @@ is a breaking change: cards written to the old collection are no longer read.
 ## Reading records
 
 ```ts
+import { createAtprotoClient } from "atproto-client";
+import { listInfoCards } from "atproto-info/server";
+
+const client = createAtprotoClient({ url: pdsUrl });
+const cards = await listInfoCards(client, {
+  repo,
+  context: "example-event-2027",
+});
+```
+
+`listInfoCards` returns the valid cards for `context` in `repo`, unsorted. The app passes in
+its own AT Protocol client, so atproto-info does not depend on atproto-client: anything with a
+matching `rpc` method fits (see `RecordLister`), which also makes it easy to pass a fake in tests.
+
+**It reads the whole collection.** `com.atproto.repo.listRecords` cannot filter by `context`, so
+`listInfoCards` reads every info card in the repo, a page at a time, and keeps the ones for
+`context`. The cost grows with all the cards in the repo, not just the ones for one event:
+
+- Cache the result in the app, for example for a minute per context, rather than calling
+  `listInfoCards` on every request.
+- Deleting the cards for past events keeps the collection small.
+- If a repo grows too large for this, the way forward is an index that stores cards by
+  `context` as they are written. One record per card is what such an index reads, so the data
+  does not need to change.
+
+It never returns some of the cards and leaves the rest out. It throws if the client fails (for
+example if the PDS cannot be reached), if the PDS returns a cursor it has returned before, or if
+the collection holds more than 10 000 records.
+
+### Checking a single record
+
+```ts
 import { parseInfoCard } from "atproto-info/server";
 
 // `entry` is one item from `com.atproto.repo.listRecords`: `{ uri, cid, value }`.
 const card = parseInfoCard(entry); // InfoCard, or undefined if it is not a valid card
 ```
 
-Anyone can write anything to their own PDS repo, so `parseInfoCard` checks every field and
-rejects the whole card if anything is wrong. It does not throw. Among other things it rejects:
+`listInfoCards` uses this for every record. Anyone can write anything to their own PDS repo, so
+`parseInfoCard` checks every field and rejects the whole card if anything is wrong. It does not
+throw. Among other things it rejects:
 
 - a record from another collection, or with a required field missing or of the wrong type
 - an `order` that is not an integer, and dates that cannot be parsed
