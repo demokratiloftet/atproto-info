@@ -19,7 +19,7 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@types/node": "24.19.1",
+    "@types/node": "25.8.0",
     "@types/react": "19.3.0",
     "prettier": "3.10.1",
     "react": "19.3.1",
