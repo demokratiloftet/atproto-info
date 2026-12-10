@@ -14,7 +14,7 @@ The package has three entry points, so each side of an app only loads what it ne
 | --------------------- | ------------------- | ---------------------------------------------------------- |
 | `atproto-info`        | anywhere            | Types, `filterByAudience`, `groupBySection`                |
 | `atproto-info/server` | server              | `parseInfoCard`; reading cards from a PDS (coming in v0.1) |
-| `atproto-info/client` | browser, with React | React hook for showing cards (coming in v0.1)              |
+| `atproto-info/client` | browser, with React | `useInfoForContext`                                        |
 
 In the source, these are `packages/info/shared/`, `server/` and `client/`. Shared code must not
 import from `server/` or `client/`, and `server/` and `client/` must not import from each other.
@@ -47,8 +47,8 @@ A card stored in the PDS looks like this:
 - `audience` controls who the card is shown to. See [Role-based visibility](#role-based-visibility).
 
 The full field descriptions are in [`packages/info/shared/types.ts`](packages/info/shared/types.ts).
-The app gets each card back as `InfoCard`: `{ uri, value }`, where `uri` is the record's `at://`
-address and `value` is the record above.
+The app gets each card back as `InfoCard`: `{ uri, cid, value }`, where `uri` is the record's `at://`
+address, `cid` is the record's content hash, and `value` is the record above.
 
 **The collection name is a placeholder** until the project decides its Lexicon root. Changing it
 is a breaking change: cards written to the old collection are no longer read.
@@ -78,13 +78,20 @@ The returned card is a new object with only the known fields.
 ```ts
 import { groupBySection } from "atproto-info";
 
-for (const { section, cards: sectionCards } of groupBySection(cards)) {
+const sectionOrder = ["Venue", "Food"];
+
+for (const { section, cards: sectionCards } of groupBySection(
+  cards,
+  sectionOrder,
+)) {
   // a heading for `section`, then its cards
 }
 ```
 
-`groupBySection` returns `{ section, cards }[]`. Sections come in the order they first appear in
-the list. Within a section, cards are sorted by `order`, lowest first, and cards with the same
+`groupBySection` returns `{ section, cards }[]`. Sections listed in the optional `sectionOrder`
+come first, in that order; the rest follow in the order they first appear in the list. A PDS
+returns records by when they were created, so pass `sectionOrder` to control the order of the
+headings. Within a section, cards are sorted by `order`, lowest first, and cards with the same
 `order` by title.
 
 ## Role-based visibility
@@ -110,3 +117,42 @@ check. An app that has a list of roles can pass `(role) => roles.includes(role)`
 
 **This is not access control.** It decides what the app shows, not who can read the data.
 Records in a PDS repo can be read by anyone, so do not put private information on a card.
+
+## Showing cards in React
+
+```tsx
+import { useInfoForContext, type LoadInfoCards } from "atproto-info/client";
+
+// The app knows its own API, so it fetches the cards itself.
+const load: LoadInfoCards = async (context, signal) => {
+  const url = `/api/info?context=${encodeURIComponent(context)}`;
+  const response = await fetch(url, { signal });
+  if (!response.ok)
+    throw new Error(`Could not load info cards: ${response.status}`);
+  return response.json();
+};
+
+function Info({ context }: { context: string }) {
+  const { sections, loading, error } = useInfoForContext(context, {
+    load,
+    hasRole,
+    sectionOrder: ["Venue", "Food"],
+  });
+  // ...
+}
+```
+
+`useInfoForContext` returns the cards the current user should see, filtered with
+`filterByAudience` and grouped with `groupBySection`, plus `loading` and `error`.
+
+- `load` is called when the hook first runs and again only when `context` changes. Pass
+  `signal` on to `fetch`: the request is aborted when `context` changes or the component goes
+  away, and its answer is ignored.
+- When `hasRole` or `sectionOrder` change, the cards are filtered and grouped again without
+  calling `load`. Passing new functions or arrays on every render is fine, but a stable
+  `hasRole` (for example from `useCallback`) avoids grouping the cards again on each render.
+- `loading` is true until `load` has answered for the current `context`. `error` is what
+  `load` failed with, or `undefined`.
+
+React is an optional peer dependency (`>=18`): only apps that import `atproto-info/client` need
+it.
