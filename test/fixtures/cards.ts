@@ -8,7 +8,7 @@ import {
   INFO_CARD_COLLECTION,
   type InfoCard,
   type InfoCardRecord,
-} from "../../packages/info/index.ts";
+} from "../../src/index.ts";
 
 export const REPO = "did:plc:example";
 export const CID = "bafyreiexample";
