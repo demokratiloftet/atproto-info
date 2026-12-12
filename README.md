@@ -8,8 +8,7 @@ After `git clone`, run `pnpm setup` once. It turns on the Git hooks and installs
 
 ## Installing in an app
 
-The package is not published to a registry. Apps install a built archive, the same way as
-`atproto-identity`:
+The package is not published to a registry. Apps install a built archive:
 
 ```sh
 pnpm run pack

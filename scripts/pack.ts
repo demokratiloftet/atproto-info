@@ -1,5 +1,5 @@
 // Builds packages/info from a clean dist/ and packs it as a .tgz in the
-// root dist/ folder. Consumers vendor that file, as with atproto-identity.
+// root dist/ folder. Apps vendor that file.
 import { rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
