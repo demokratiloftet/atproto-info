@@ -6,6 +6,26 @@ Structured facts about a place or event with role-based visibility.
 
 After `git clone`, run `pnpm setup` once. It turns on the Git hooks and installs dependencies.
 
+## Installing in an app
+
+The package is not published to a registry. Apps install a built archive, the same way as
+`atproto-identity`:
+
+```sh
+pnpm run pack
+```
+
+This builds `packages/info` from a clean `dist/` and writes `dist/atproto-info-0.1.0.tgz`. Copy
+the file into the app's `vendor/` folder and add it to the app's `package.json`:
+
+```json
+"atproto-info": "file:vendor/atproto-info-0.1.0.tgz"
+```
+
+Commit the archive and the app's lockfile together. To upgrade, pack a new version, replace the
+file and run `pnpm install`. The lockfile records the archive's hash, so a replaced file with an
+old lockfile fails `pnpm install --frozen-lockfile`.
+
 ## Entry points
 
 The package has three entry points, so each side of an app only loads what it needs:
