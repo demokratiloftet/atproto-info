@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseInfoCard } from "../packages/info/server/parse.ts";
+import { parseInfoCard } from "../src/server/parse.ts";
 import {
   CID as cid,
   exampleEventRecords,

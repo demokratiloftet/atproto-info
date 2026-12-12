@@ -24,12 +24,6 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
-  packages/info:
-    dependencies:
-      react:
-        specifier: '>=18'
-        version: 19.3.1
-
 packages:
 
   '@types/node@24.19.1':

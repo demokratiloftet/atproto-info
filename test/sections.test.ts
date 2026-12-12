@@ -6,8 +6,8 @@ import {
   INFO_CARD_COLLECTION,
   type InfoCard,
   type InfoSection,
-} from "../packages/info/index.ts";
-import { visibleSections } from "../packages/info/shared/sections.ts";
+} from "../src/index.ts";
+import { visibleSections } from "../src/shared/sections.ts";
 import { exampleEvent } from "./fixtures/cards.ts";
 
 function card(title: string, section: string, order: number): InfoCard {

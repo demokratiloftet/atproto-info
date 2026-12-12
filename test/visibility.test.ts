@@ -4,7 +4,7 @@ import {
   filterByAudience,
   INFO_CARD_COLLECTION,
   type InfoCard,
-} from "../packages/info/index.ts";
+} from "../src/index.ts";
 import { exampleEvent } from "./fixtures/cards.ts";
 
 function card(title: string, audience?: string[]): InfoCard {

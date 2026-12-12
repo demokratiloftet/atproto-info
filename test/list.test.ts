@@ -1,10 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  listInfoCards,
-  type RecordLister,
-} from "../packages/info/server/list.ts";
-import { INFO_CARD_COLLECTION } from "../packages/info/index.ts";
+import { listInfoCards, type RecordLister } from "../src/server/list.ts";
+import { INFO_CARD_COLLECTION } from "../src/index.ts";
 import {
   CONTEXT,
   REPO,

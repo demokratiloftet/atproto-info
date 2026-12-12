@@ -8,22 +8,22 @@ After `git clone`, run `pnpm setup` once. It turns on the Git hooks and installs
 
 ## Installing in an app
 
-The package is not published to a registry. Apps install a built archive:
-
-```sh
-pnpm run pack
-```
-
-This builds `packages/info` from a clean `dist/` and writes `dist/atproto-info-0.1.0.tgz`. Copy
-the file into the app's `vendor/` folder and add it to the app's `package.json`:
+The package is not published to a registry. Apps install it from Git, pinned to a commit:
 
 ```json
-"atproto-info": "file:vendor/atproto-info-0.1.0.tgz"
+"atproto-info": "github:demokratiloftet/atproto-info#<commit sha>"
 ```
 
-Commit the archive and the app's lockfile together. To upgrade, pack a new version, replace the
-file and run `pnpm install`. The lockfile records the archive's hash, so a replaced file with an
-old lockfile fails `pnpm install --frozen-lockfile`.
+`dist/` is not in Git. When pnpm installs the package, it runs `prepare`, which builds `dist/`.
+pnpm only runs it for packages the app allows, so add the package to `allowBuilds` in the app's
+`pnpm-workspace.yaml`:
+
+```yaml
+allowBuilds:
+  atproto-info@https://codeload.github.com/demokratiloftet/atproto-info/tar.gz/<commit sha>: true
+```
+
+To upgrade, change the sha in both places and run `pnpm install`.
 
 ## Entry points
 
@@ -35,7 +35,7 @@ The package has three entry points, so each side of an app only loads what it ne
 | `atproto-info/server` | server              | `listInfoCards`, `parseInfoCard`            |
 | `atproto-info/client` | browser, with React | `useInfoForContext`                         |
 
-In the source, these are `packages/info/shared/`, `server/` and `client/`. Shared code must not
+In the source, these are `src/shared/`, `src/server/` and `src/client/`. Shared code must not
 import from `server/` or `client/`, and `server/` and `client/` must not import from each other.
 That keeps React out of the server and server-only code out of the browser.
 
@@ -65,7 +65,7 @@ A card stored in the PDS looks like this:
 - `description`, `facts`, `links`, `audience` and `updatedAt` are optional.
 - `audience` controls who the card is shown to. See [Role-based visibility](#role-based-visibility).
 
-The full field descriptions are in [`packages/info/shared/types.ts`](packages/info/shared/types.ts).
+The full field descriptions are in [`src/shared/types.ts`](src/shared/types.ts).
 The app gets each card back as `InfoCard`: `{ uri, cid, value }`, where `uri` is the record's `at://`
 address, `cid` is the record's content hash, and `value` is the record above.
 
