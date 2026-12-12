@@ -12,6 +12,7 @@
     "prepare": "pnpm build",
     "setup": "git config core.hooksPath .githooks && pnpm install",
     "build": "tsc -p packages/info",
+    "pack": "node scripts/pack.ts",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "check": "pnpm run format:check",
